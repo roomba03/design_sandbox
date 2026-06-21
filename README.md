@@ -3,6 +3,8 @@
 A personal sandbox for prototyping animations and motion graphics in code,
 before porting the finished result into the real website.
 
+Live: https://design-sandbox-chi.vercel.app/
+
 ```
 npm install
 npm run dev
