@@ -7,6 +7,9 @@ import GsapTimeline from './gsap-timeline'
 import ThreeScene from './three-scene'
 import Canvas2DParticles from './canvas2d-particles'
 import InteractiveCursor from './interactive-cursor'
+import StarAnimation from './star-animation'
+import Practice from './practice'
+import Spiderman from './spiderman'
 
 export const sketches: SketchMeta[] = [
   {
@@ -50,6 +53,27 @@ export const sketches: SketchMeta[] = [
     description: 'Cursor-following trail and magnetic hover buttons.',
     tags: ['gesture', 'cursor'],
     component: InteractiveCursor,
+  },
+  {
+    slug: 'star-animation',
+    title: 'Star Animation',
+    description: 'Fog window drawing animation with interactive stars.',
+    tags: ['animation', 'stars', 'canvas2d'],
+    component: StarAnimation,
+  },
+  {
+    slug: 'practice',
+    title: 'Firefly Glow',
+    description: 'Drifting fireflies with soft flicker and ambient pulses in a pink-lit night.',
+    tags: ['canvas2d', 'fireflies', 'glow'],
+    component: Practice,
+  },
+  {
+    slug: 'spiderman',
+    title: 'Spiderman',
+    description: 'Spider-Verse-style paper collage poster with a crouched silhouette and motion echo.',
+    tags: ['canvas2d', 'poster', 'collage'],
+    component: Spiderman,
   },
 ]
 
