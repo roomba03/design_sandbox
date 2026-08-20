@@ -67,19 +67,6 @@ export default function Practice() {
     canvas.addEventListener('mousemove', onMove)
     canvas.addEventListener('mouseleave', onLeave)
 
-    const drawTitle = () => {
-      ctx.save()
-      ctx.textAlign = 'center'
-      ctx.textBaseline = 'middle'
-      ctx.font = 'bold 48px sans-serif'
-      const pulse = Math.sin(t * 1.2) * 0.15 + 0.85
-      ctx.shadowColor = `rgba(255, 110, 170, ${pulse})`
-      ctx.shadowBlur = 30
-      ctx.fillStyle = `rgba(255, 200, 220, ${pulse})`
-      ctx.fillText('firefly fund', canvas.width / 2, canvas.height / 2)
-      ctx.restore()
-    }
-
     const loop = () => {
       t += 0.01
 
@@ -153,8 +140,6 @@ export default function Practice() {
         ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2)
         ctx.fill()
       }
-
-      drawTitle()
 
       raf = requestAnimationFrame(loop)
     }

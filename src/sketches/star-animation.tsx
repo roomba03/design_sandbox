@@ -30,50 +30,13 @@ export default function StarAnimation() {
       return x - Math.floor(x)
     }
 
-    const drawSpeck = (fc: CanvasRenderingContext2D, x: number, y: number, size: number, alpha: number, seed: number) => {
-      fc.save(); fc.globalAlpha = alpha
-      fc.fillStyle = `rgba(75,71,65,${0.55 + rng(seed * 2.1) * 0.4})`
-      const type = rng(seed * 3.7)
-      if (type < 0.3) {
-        const rx = size * (0.4 + rng(seed * 7.1) * 0.8), ry = size * (0.15 + rng(seed * 4.3) * 0.3)
-        fc.translate(x, y); fc.rotate(rng(seed * 5.3) * Math.PI)
-        fc.beginPath(); fc.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); fc.fill()
-      } else if (type < 0.55) {
-        const pts = 4 + Math.floor(rng(seed * 6.1) * 3)
-        fc.beginPath()
-        for (let p = 0; p < pts; p++) {
-          const a = (p / pts) * Math.PI * 2 + rng(seed + p * 1.3) * 0.6, r = size * (0.3 + rng(seed + p * 2.7) * 0.7)
-          p === 0 ? fc.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)) : fc.lineTo(x + r * Math.cos(a), y + r * Math.sin(a))
-        }
-        fc.closePath(); fc.fill()
-      } else if (type < 0.75) {
-        const angle = rng(seed * 8.2) * Math.PI, len = size * (0.8 + rng(seed * 3.1) * 1.8)
-        fc.lineCap = 'round'; fc.lineWidth = size * (0.3 + rng(seed * 4.4) * 0.5)
-        fc.strokeStyle = `rgba(75,71,65,${0.5 + rng(seed * 1.7) * 0.4})`
-        fc.beginPath()
-        fc.moveTo(x - Math.cos(angle) * len * 0.5, y - Math.sin(angle) * len * 0.5)
-        fc.lineTo(x + Math.cos(angle) * len * 0.5, y + Math.sin(angle) * len * 0.5)
-        fc.stroke()
-      } else {
-        const rx = size * (0.5 + rng(seed * 2.9) * 0.6), ry = size * (0.3 + rng(seed * 6.7) * 0.5)
-        fc.translate(x, y); fc.rotate(rng(seed * 9.1) * Math.PI)
-        fc.beginPath(); fc.ellipse(rng(seed * 3.3) * size * 0.3, 0, rx, ry, 0, 0, Math.PI * 2); fc.fill()
-      }
-      fc.restore()
-    }
-
     const buildFog = () => {
       fCtx.clearRect(0, 0, W, H)
-      fCtx.fillStyle = 'rgba(222,217,208,0.95)'
+      fCtx.fillStyle = 'rgba(150,180,205,0.95)'
       fCtx.fillRect(0, 0, W, H)
       const g1 = fCtx.createRadialGradient(W, 0, 0, W, 0, W * 1.1)
-      g1.addColorStop(0, 'rgba(200,160,155,0.15)'); g1.addColorStop(1, 'rgba(0,0,0,0)')
+      g1.addColorStop(0, 'rgba(60,100,150,0.2)'); g1.addColorStop(1, 'rgba(0,0,0,0)')
       fCtx.fillStyle = g1; fCtx.fillRect(0, 0, W, H)
-      const cx = W * 0.65, cy = H * 0.65, areaR = 100
-      for (let i = 0; i < 200; i++) {
-        const angle = rng(i * 3.1) * Math.PI * 2, dist = rng(i * 7.3) * areaR
-        drawSpeck(fCtx, cx + Math.cos(angle) * dist, cy + Math.sin(angle) * dist, 0.4 + rng(i * 5.9) * 1.8, 0.18 + rng(i * 9.2) * 0.44, i * 13.7 + 1.1)
-      }
 
       // Radial mask — dissolves fog toward top-left corner
       fCtx.globalCompositeOperation = 'destination-in'
@@ -101,13 +64,22 @@ export default function StarAnimation() {
       pts.push(pts[0]); return pts
     }
 
-    const scx = W * 0.64, scy = H * 0.64
-    const stars = [messyStar(scx - 22, scy - 22, 26, 1), messyStar(scx + 30, scy - 6, 19, 7), messyStar(scx + 3, scy + 30, 14, 13)]
+    // Star sizes/offsets were tuned against a full-size ~800px-tall view —
+    // scale them to the actual canvas height so they still fit (rather than
+    // crop) in a short container like a gallery thumbnail.
+    const scale = Math.max(H / 800, 0.5)
+
+    const scx = W * 0.5, scy = H * 0.5
+    const stars = [
+      messyStar(scx - 31 * scale, scy - 31 * scale, 36 * scale, 1),
+      messyStar(scx + 42 * scale, scy - 8 * scale, 27 * scale, 7),
+      messyStar(scx + 4 * scale, scy + 42 * scale, 20 * scale, 13),
+    ]
     let allStrokes = stars.map(pts => ({ pts, t: 0 }))
     let current = 0, done = false
 
     const eraseSegment = (x: number, y: number, pressure: number) => {
-      const r = 3.5 + pressure * 2.5
+      const r = (3.5 + pressure * 2.5) * scale
       fCtx.save(); fCtx.globalCompositeOperation = 'destination-out'
       const g = fCtx.createRadialGradient(x, y, 0, x, y, r)
       g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.5, 'rgba(0,0,0,0.9)')
@@ -121,10 +93,40 @@ export default function StarAnimation() {
       return [lerp(pts[i][0], pts[Math.min(i + 1, total)][0], end - i), lerp(pts[i][1], pts[Math.min(i + 1, total)][1], end - i)]
     }
 
+    const sparkles = Array.from({ length: 55 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      size: Math.random() * 0.7 + 0.3,
+      phase: Math.random() * Math.PI * 2,
+      speed: Math.random() * 1.4 + 0.6,
+    }))
+
+    const drawSparkles = (time: number) => {
+      for (const sp of sparkles) {
+        const twinkle = Math.sin(time * sp.speed + sp.phase) * 0.5 + 0.5
+        const alpha = twinkle * twinkle * 0.5
+        if (alpha < 0.08) continue
+        const r = sp.size * (0.6 + twinkle * 0.9)
+        ctx.save()
+        ctx.globalAlpha = alpha
+        ctx.fillStyle = 'rgba(255,255,255,0.9)'
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, r, 0, Math.PI * 2); ctx.fill()
+        if (twinkle > 0.85) {
+          ctx.strokeStyle = 'rgba(255,255,255,0.6)'
+          ctx.lineWidth = 0.5
+          ctx.beginPath()
+          ctx.moveTo(sp.x - r * 1.8, sp.y); ctx.lineTo(sp.x + r * 1.8, sp.y)
+          ctx.moveTo(sp.x, sp.y - r * 1.8); ctx.lineTo(sp.x, sp.y + r * 1.8)
+          ctx.stroke()
+        }
+        ctx.restore()
+      }
+    }
+
     const drawBehind = () => {
-      ctx.fillStyle = '#EEEAE4'; ctx.fillRect(0, 0, W, H)
+      ctx.fillStyle = '#A9C3D6'; ctx.fillRect(0, 0, W, H)
       const r1 = ctx.createRadialGradient(W, 0, 0, W, 0, W * 1.1)
-      r1.addColorStop(0, 'rgba(200,160,155,0.18)'); r1.addColorStop(1, 'rgba(0,0,0,0)')
+      r1.addColorStop(0, 'rgba(60,100,150,0.22)'); r1.addColorStop(1, 'rgba(0,0,0,0)')
       ctx.fillStyle = r1; ctx.fillRect(0, 0, W, H)
     }
 
@@ -153,22 +155,23 @@ export default function StarAnimation() {
       ctx.clearRect(0, 0, W, H)
       drawBehind()
       ctx.drawImage(fog, 0, 0)
+      drawSparkles(ts * 0.001)
 
       // Fingertip only while drawing
       if (!done && current < allStrokes.length) {
         const [fx, fy] = getTip(allStrokes[current].pts, allStrokes[current].t)
-        const sg = ctx.createRadialGradient(fx, fy, 0, fx, fy, 9)
-        sg.addColorStop(0, 'rgba(215,210,200,0.35)'); sg.addColorStop(1, 'rgba(215,210,200,0)')
-        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(fx, fy, 9, 0, Math.PI * 2); ctx.fill()
+        const sg = ctx.createRadialGradient(fx, fy, 0, fx, fy, 9 * scale)
+        sg.addColorStop(0, 'rgba(150,190,220,0.35)'); sg.addColorStop(1, 'rgba(150,190,220,0)')
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(fx, fy, 9 * scale, 0, Math.PI * 2); ctx.fill()
       }
 
-      if (!done) requestAnimationFrame(frame)
+      raf = requestAnimationFrame(frame)
     }
 
-    requestAnimationFrame(frame)
+    let raf = requestAnimationFrame(frame)
 
     return () => {
-      // no-op cleanup
+      cancelAnimationFrame(raf)
     }
   }, [])
 

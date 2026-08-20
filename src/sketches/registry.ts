@@ -9,7 +9,7 @@ import Canvas2DParticles from './canvas2d-particles'
 import InteractiveCursor from './interactive-cursor'
 import StarAnimation from './star-animation'
 import Practice from './practice'
-import Spiderman from './spiderman'
+import TwoDish from './two_dish'
 
 export const sketches: SketchMeta[] = [
   {
@@ -25,6 +25,7 @@ export const sketches: SketchMeta[] = [
     description: 'Draggable, springy cards with layout and exit animation.',
     tags: ['framer-motion', 'gesture'],
     component: FramerIntro,
+    folder: 'Examples',
   },
   {
     slug: 'gsap-timeline',
@@ -32,6 +33,7 @@ export const sketches: SketchMeta[] = [
     description: 'Scrubbable timeline with staggered easing and color tweens.',
     tags: ['gsap', 'timeline'],
     component: GsapTimeline,
+    folder: 'Examples',
   },
   {
     slug: 'three-scene',
@@ -39,6 +41,7 @@ export const sketches: SketchMeta[] = [
     description: 'Floating WebGL mesh with orbit controls and live material params.',
     tags: ['three', 'webgl', '3d'],
     component: ThreeScene,
+    folder: 'Examples',
   },
   {
     slug: 'canvas2d-particles',
@@ -46,6 +49,7 @@ export const sketches: SketchMeta[] = [
     description: 'Simplex-noise particle flow field that reacts to the cursor.',
     tags: ['canvas2d', 'generative', 'noise'],
     component: Canvas2DParticles,
+    folder: 'Examples',
   },
   {
     slug: 'interactive-cursor',
@@ -53,30 +57,52 @@ export const sketches: SketchMeta[] = [
     description: 'Cursor-following trail and magnetic hover buttons.',
     tags: ['gesture', 'cursor'],
     component: InteractiveCursor,
+    folder: 'Examples',
   },
   {
     slug: 'star-animation',
-    title: 'Star Animation',
+    title: 'Stars on a Fogged Up Window',
     description: 'Fog window drawing animation with interactive stars.',
     tags: ['animation', 'stars', 'canvas2d'],
     component: StarAnimation,
   },
   {
     slug: 'practice',
-    title: 'Firefly Glow',
+    title: 'Fireflies',
     description: 'Drifting fireflies with soft flicker and ambient pulses in a pink-lit night.',
     tags: ['canvas2d', 'fireflies', 'glow'],
     component: Practice,
   },
   {
-    slug: 'spiderman',
-    title: 'Spiderman',
-    description: 'Spider-Verse-style paper collage poster with a crouched silhouette and motion echo.',
-    tags: ['canvas2d', 'poster', 'collage'],
-    component: Spiderman,
+    slug: 'two-dish',
+    title: 'Cheffing It Up',
+    description: 'A frying pan flicks and tosses golden chunks of food through the air on a loop.',
+    tags: [],
+    component: TwoDish,
   },
 ]
 
 export function getSketch(slug: string) {
   return sketches.find((s) => s.slug === slug)
+}
+
+export function folderSlug(name: string) {
+  return name.toLowerCase().replace(/\s+/g, '-')
+}
+
+export function getFolders() {
+  const folders = new Map<string, SketchMeta[]>()
+  for (const s of sketches) {
+    if (!s.folder) continue
+    if (!folders.has(s.folder)) folders.set(s.folder, [])
+    folders.get(s.folder)!.push(s)
+  }
+  return folders
+}
+
+export function getFolderBySlug(slug: string) {
+  for (const [name, items] of getFolders()) {
+    if (folderSlug(name) === slug) return { name, items }
+  }
+  return undefined
 }

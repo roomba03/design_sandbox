@@ -8,4 +8,5 @@ export interface SketchMeta {
   description: string
   tags: string[]
   component: ComponentType
+  folder?: string
 }
